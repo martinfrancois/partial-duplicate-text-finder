@@ -45,11 +45,19 @@ def threshold(value):
     return ratio
 
 
+def existing_folder(value):
+    if not os.path.exists(value):
+        raise argparse.ArgumentTypeError(f"folder does not exist: {value}")
+    if not os.path.isdir(value):
+        raise argparse.ArgumentTypeError(f"not a directory: {value}")
+    return value
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Find partial duplicate text files in a folder. Subfolders are skipped."
     )
-    parser.add_argument("folder", help="Folder that contains the text files to compare")
+    parser.add_argument("folder", type=existing_folder, help="Folder that contains the text files to compare")
     parser.add_argument(
         "--threshold",
         type=threshold,
