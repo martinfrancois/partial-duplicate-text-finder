@@ -79,3 +79,31 @@ def test_cli_rejects_threshold_outside_zero_to_one(value, tmp_path, capsys):
         main([str(tmp_path), "--threshold", value])
     assert exit_info.value.code == 2
     assert "--threshold" in capsys.readouterr().err
+
+
+def test_cli_rejects_missing_folder(tmp_path, capsys):
+    missing = str(tmp_path / "missing")
+    with pytest.raises(SystemExit) as exit_info:
+        main([missing])
+    assert exit_info.value.code == 2
+    error = capsys.readouterr().err
+    assert "folder" in error and missing in error and "does not exist" in error
+
+
+def test_cli_rejects_file_as_folder(tmp_path, capsys):
+    file_path = tmp_path / "sample.txt"
+    file_path.write_text("synthetic sample", encoding="utf-8")
+    with pytest.raises(SystemExit) as exit_info:
+        main([str(file_path)])
+    assert exit_info.value.code == 2
+    error = capsys.readouterr().err
+    assert "folder" in error and str(file_path) in error and "not a directory" in error
+
+
+def test_direct_finder_keeps_os_errors(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        find_partial_duplicates(str(tmp_path / "missing"))
+    file_path = tmp_path / "sample.txt"
+    file_path.write_text("synthetic sample", encoding="utf-8")
+    with pytest.raises(NotADirectoryError):
+        find_partial_duplicates(str(file_path))
